@@ -69,11 +69,10 @@ Spec-driven development works like this: Claude doesn't remember anything itself
 |---|---|
 | Purpose | **Meeting context + prep + hand-off**, not a task manager |
 | Type of app | Desktop app (Electron + React + TypeScript), Windows first |
-| Where memory lives | A folder on your PC. Default `Documents\MeetingMemory`; you confirm it on first launch |
+| Where memory lives | A folder on your PC. Default `C:\Users\<you>\MeetingMemory`; you confirm it or pick another on first launch |
 | Format | Markdown files with a small header (date, series, attendees…) |
 | History | The folder is a git repo, so every change is saved |
 | Backup / sync | Optional push to **your own private** GitHub/GitLab, only when you click |
-| OneDrive | If the folder is synced to OneDrive, the app warns you and lets you choose |
 | AI | Claude, built as a swappable part so other AIs can be added later |
 | Claude login | Each user connects their **own** account: existing Claude SDK login if found, otherwise paste an API key |
 | Cost to users | Pay-per-use on their own account, about $10–15/month for heavy use |

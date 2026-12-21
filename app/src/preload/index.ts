@@ -1,12 +1,17 @@
-import { contextBridge } from 'electron'
+import { contextBridge, ipcRenderer } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
+import type { Api } from '../shared/types'
 
-// Custom APIs for renderer
-const api = {}
+// The bridge: each function sends a named request to the backend and returns its answer.
+// The names must match the ipcMain.handle(...) names in src/main/ipc.ts.
+const api: Api = {
+  getSettings: () => ipcRenderer.invoke('settings:get'),
+  getSetupDefaults: () => ipcRenderer.invoke('setup:get-defaults'),
+  chooseFolder: (startIn) => ipcRenderer.invoke('setup:choose-folder', startIn),
+  completeSetup: (settings) => ipcRenderer.invoke('setup:complete', settings)
+}
 
-// Use `contextBridge` APIs to expose Electron APIs to
-// renderer only if context isolation is enabled, otherwise
-// just add to the DOM global.
+// Expose `api` to the frontend as window.api
 if (process.contextIsolated) {
   try {
     contextBridge.exposeInMainWorld('electron', electronAPI)

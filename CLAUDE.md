@@ -4,7 +4,7 @@ Open-source Windows desktop app that remembers the context of your meetings, pre
 
 ## Core idea
 
-Memory is **markdown files in a folder on the user's PC** (default `Documents\MeetingMemory`, which is a git repo). Claude reads those files to answer questions, write meeting notes and write prep. The app is a window over that folder. There is **no server**: each user connects their own Claude account or API key.
+Memory is **markdown files in a folder on the user's PC** (default `C:\Users\<you>\MeetingMemory`, which is a git repo). Claude reads those files to answer questions, write meeting notes and write prep. The app is a window over that folder. There is **no server**: each user connects their own Claude account or API key.
 
 ## Repo layout
 
@@ -15,6 +15,7 @@ meeting_assistant/
 └── app/             Electron + React + TypeScript (electron-vite)
     └── src/
         ├── main/      Node side: filesystem, git, Claude API, tickets, windows
+        ├── shared/    types used by main, preload and renderer (incl. the `Api` type = window.api)
         ├── preload/   contextBridge: the only API the renderer can call
         └── renderer/  React UI
             └── src/
@@ -28,12 +29,19 @@ meeting_assistant/
 | Command | What it does |
 |---|---|
 | `npm run dev` | Start the app with hot reload |
+| `npm test` | Run unit tests once (Vitest); `npm run test:watch` re-runs on save |
 | `npm run typecheck` | TypeScript check (node + web) |
 | `npm run lint` | ESLint |
 | `npm run format` | Prettier |
 | `npm run build:win` | Build the Windows installer |
 
-Run `npm run typecheck` and `npm run lint` after changes.
+Run `npm test`, `npm run typecheck` and `npm run lint` after changes.
+
+## Testing
+
+- Vitest, config in `app/vitest.config.mts`. Tests sit next to the code: `foo.ts` → `foo.test.ts`.
+- Test all logic and file handling (parsers, memory-folder writes, settings). UI layout is checked by hand for now.
+- Tests run in plain Node, not Electron: mock `electron` with `vi.mock` and use temp folders (`mkdtemp`), never the real memory folder.
 
 ## Architecture rules
 
@@ -63,7 +71,8 @@ Run `npm run typecheck` and `npm run lint` after changes.
 
 - [x] Scaffold (electron-vite, react-ts)
 - [x] Step 1.1: 3-column layout (sidebar, main area, collapsible chat). Placeholder pages only.
-- [ ] Step 1.2: first-launch setup (memory folder, user name, Claude key)
+- [x] Step 1.2: first-launch setup (user name + memory folder → creates folder structure, saves `%APPDATA%\Meeting Memory\settings.json`). Tests for `memoryFolder` and `settings`.
+- [ ] Step 1.3: connect Claude (API key encrypted with `safeStorage`)
 - [ ] Steps 2–10: see PLAN.md §8
 
 ## Known environment issue

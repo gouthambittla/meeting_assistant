@@ -46,3 +46,20 @@ button { cursor: pointer; }
 .chat-messages { flex: 1; overflow-y: auto; padding: 16px; }
 .chat-input { padding: 12px; border-top: 1px solid var(--border); }
 .chat-input input { width: 100%; padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; }
+
+/* ---------- Setup screen ---------- */
+.loading { display: grid; place-items: center; height: 100vh; color: var(--muted); }
+.setup { display: grid; place-items: center; height: 100vh; padding: 24px; }
+.setup-card { width: 100%; max-width: 520px; display: flex; flex-direction: column; gap: 16px; padding: 32px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; }
+.setup-card h1 { font-size: 22px; }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-weight: 600; }
+.field input { padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; }
+.folder-row { display: flex; gap: 8px; }
+.folder-row input { flex: 1; background: var(--bg); }
+.secondary-button { padding: 8px 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); }
+.secondary-button:hover { background: var(--bg); }
+.error { color: #c0392b; }
+.primary-button { padding: 10px 16px; border: none; border-radius: 8px; background: var(--accent); color: white; font-weight: 600; }
+.primary-button:disabled { opacity: 0.5; cursor: not-allowed; }
+.page code { padding: 2px 6px; border-radius: 4px; background: var(--bg); }
