@@ -1,47 +1,37 @@
-// The list of pages the app has. "type" means this exists only for TypeScript checks.
-export type Page = 'home' | 'meetings' | 'series' | 'people' | 'needs-you' | 'settings'
+import { VIEWS, type View } from '../workspace/layout'
 
-// The sidebar items, as data. To add a page later, add one line here.
-const NAV_ITEMS: { id: Page; icon: string; label: string }[] = [
-  { id: 'home', icon: '🏠', label: 'Home' },
-  { id: 'meetings', icon: '📅', label: 'Meetings' },
-  { id: 'series', icon: '🔁', label: 'Series' },
-  { id: 'people', icon: '👥', label: 'People' },
-  { id: 'needs-you', icon: '🔔', label: 'Needs you' }
-]
-
-// Props: what the parent (App) gives to the Sidebar.
 type SidebarProps = {
-  current: Page // which page is open right now
-  onNavigate: (page: Page) => void // function to call when an item is clicked
+  focusedView: View // what the focused pane shows now
+  onOpen: (view: View) => void // open a view in the focused pane
 }
 
-function Sidebar({ current, onNavigate }: SidebarProps): React.JSX.Element {
+// The sidebar doesn't switch pages: it opens a view in the focused pane.
+function Sidebar({ focusedView, onOpen }: SidebarProps): React.JSX.Element {
   return (
-    <nav className="sidebar">
-      <button className="import-button">➕ Import</button>
+    <nav className="sidebar" aria-label="Views">
+      <div className="brand">
+        <span className="brand-mark" aria-hidden="true" />
+        Meeting Memory
+      </div>
 
+      <button className="import-button" disabled title="Coming in step 2">
+        Import transcript
+      </button>
+
+      <p className="nav-heading">Open in focused pane</p>
       <ul className="nav-list">
-        {NAV_ITEMS.map((item) => (
+        {VIEWS.map((item) => (
           <li key={item.id}>
             <button
-              className={item.id === current ? 'nav-item active' : 'nav-item'}
-              onClick={() => onNavigate(item.id)}
+              className={item.id === focusedView ? 'nav-item active' : 'nav-item'}
+              aria-pressed={item.id === focusedView}
+              onClick={() => onOpen(item.id)}
             >
-              <span>{item.icon}</span>
               {item.label}
             </button>
           </li>
         ))}
       </ul>
-
-      <button
-        className={current === 'settings' ? 'nav-item settings active' : 'nav-item settings'}
-        onClick={() => onNavigate('settings')}
-      >
-        <span>⚙</span>
-        Settings
-      </button>
     </nav>
   )
 }

@@ -3,6 +3,17 @@ import { isAbsolute } from 'path'
 import type { AppSettings } from '../shared/types'
 import { loadSettings, saveSettings } from './settings'
 import { createMemoryFolder, setupDefaults } from './memoryFolder'
+import { deleteApiKey, loadApiKey, saveApiKey } from './secrets'
+import { ClaudeProvider } from './ai/claude'
+import { connectWithKey, disconnect, getStatus, type ConnectionDeps } from './ai/connection'
+
+// The real dependencies: encrypted key on disk, Claude as the AI provider.
+const claudeDeps: ConnectionDeps = {
+  loadKey: loadApiKey,
+  saveKey: saveApiKey,
+  deleteKey: deleteApiKey,
+  makeProvider: (apiKey) => new ClaudeProvider({ apiKey })
+}
 
 // Each ipcMain.handle('name', ...) answers one kind of request from the frontend.
 // The names must match the ones in src/preload/index.ts.
@@ -34,4 +45,9 @@ export function registerIpcHandlers(): void {
     await saveSettings(settings)
     return settings
   })
+
+  // Claude connection. The key goes in, but only a status ever comes back out.
+  ipcMain.handle('claude:status', () => getStatus(claudeDeps))
+  ipcMain.handle('claude:connect', (_event, apiKey: unknown) => connectWithKey(claudeDeps, apiKey))
+  ipcMain.handle('claude:disconnect', () => disconnect(claudeDeps))
 }
