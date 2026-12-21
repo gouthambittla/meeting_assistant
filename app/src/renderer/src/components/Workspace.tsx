@@ -1,4 +1,4 @@
-import type { AppSettings } from '../../../shared/types'
+import type { AppSettings, ClaudeStatus } from '../../../shared/types'
 import {
   PANE_IDS,
   VIEWS,
@@ -21,6 +21,8 @@ type WorkspaceProps = {
   layout: Layout
   onChange: (layout: Layout) => void
   settings: AppSettings
+  claude: ClaudeStatus | undefined
+  onClaudeChange: (status: ClaudeStatus) => void
 }
 
 const GAP = 3 // half the space between panes, in px
@@ -29,7 +31,13 @@ const KEY_STEP = 0.02 // how far one arrow-key press moves a border
 const pct = (fraction: number): string => `${(fraction * 100).toFixed(3)}%`
 
 // Four resizable panes, like tmux. All layout maths lives in workspace/layout.ts.
-function Workspace({ layout, onChange, settings }: WorkspaceProps): React.JSX.Element {
+function Workspace({
+  layout,
+  onChange,
+  settings,
+  claude,
+  onClaudeChange
+}: WorkspaceProps): React.JSX.Element {
   function paneStyle(pane: PaneId): React.CSSProperties {
     if (layout.zoom === pane) return { left: 0, top: 0, width: '100%', height: '100%', zIndex: 3 }
     if (layout.zoom) return { display: 'none' }
@@ -145,7 +153,12 @@ function Workspace({ layout, onChange, settings }: WorkspaceProps): React.JSX.El
               </button>
             </header>
             <div className="pane-body">
-              <PaneView view={view} settings={settings} />
+              <PaneView
+                view={view}
+                settings={settings}
+                claude={claude}
+                onClaudeChange={onClaudeChange}
+              />
             </div>
           </section>
         )

@@ -1,14 +1,17 @@
-import type { AppSettings } from '../../../shared/types'
+import type { AppSettings, ClaudeStatus } from '../../../shared/types'
 import type { View } from '../workspace/layout'
+import ConnectClaude from './ConnectClaude'
 
 type PaneViewProps = {
   view: View
   settings: AppSettings
+  claude: ClaudeStatus | undefined
+  onClaudeChange: (status: ClaudeStatus) => void
 }
 
 // What each pane shows. Real content arrives with the build steps in PLAN.md §8;
 // until then each view explains what will appear there. No sample data in the app.
-function PaneView({ view, settings }: PaneViewProps): React.JSX.Element {
+function PaneView({ view, settings, claude, onClaudeChange }: PaneViewProps): React.JSX.Element {
   switch (view) {
     case 'meetings':
       return (
@@ -50,24 +53,35 @@ function PaneView({ view, settings }: PaneViewProps): React.JSX.Element {
         </Empty>
       )
     case 'ask':
+      if (!claude?.connected) {
+        return (
+          <div className="pane-body-pad">
+            <ConnectClaude status={claude} onChange={onClaudeChange} />
+          </div>
+        )
+      }
       return (
         <div className="pane-body-pad ask-view">
           <label htmlFor="ask-input" className="muted">
             Ask about any meeting. Answers come with quotes as proof.
           </label>
-          <input id="ask-input" placeholder="Connect Claude to ask questions" disabled />
+          <input id="ask-input" placeholder="Chat arrives in a later step" disabled />
         </div>
       )
     case 'settings':
       return (
-        <dl className="pane-body-pad settings-view">
-          <dt>Your name</dt>
-          <dd>{settings.userName}</dd>
-          <dt>Memory folder</dt>
-          <dd>
-            <code>{settings.memoryFolder}</code>
-          </dd>
-        </dl>
+        <div className="pane-body-pad settings-view">
+          <dl className="settings-list">
+            <dt>Your name</dt>
+            <dd>{settings.userName}</dd>
+            <dt>Memory folder</dt>
+            <dd>
+              <code>{settings.memoryFolder}</code>
+            </dd>
+          </dl>
+          <h3 className="settings-heading">Claude</h3>
+          <ConnectClaude status={claude} onChange={onClaudeChange} />
+        </div>
       )
   }
 }

@@ -299,14 +299,6 @@ code {
   border-radius: 8px;
   background: var(--panel-2);
 }
-.settings-view {
-  display: grid;
-  grid-template-columns: max-content 1fr;
-  gap: 10px 16px;
-}
-.settings-view dt {
-  color: var(--muted);
-}
 
 /* The borders between panes: drag them, or Tab to one and use the arrow keys. */
 .split {
@@ -419,4 +411,54 @@ code {
 .primary-button:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+/* ---------- Claude connection ---------- */
+.connect-claude {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 560px;
+}
+.connect-claude label {
+  font-weight: 600;
+}
+.connect-claude input {
+  flex: 1;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel-2);
+}
+.connect-claude a {
+  color: var(--accent);
+}
+.status-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.status-dot.ok {
+  background: #3fb950;
+}
+.settings-view {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.settings-list {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 10px 16px;
+}
+.settings-list dt {
+  color: var(--muted);
+}
+.settings-heading {
+  font-size: 14px;
+  margin-top: 6px;
 }

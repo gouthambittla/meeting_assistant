@@ -8,7 +8,10 @@ const api: Api = {
   getSettings: () => ipcRenderer.invoke('settings:get'),
   getSetupDefaults: () => ipcRenderer.invoke('setup:get-defaults'),
   chooseFolder: (startIn) => ipcRenderer.invoke('setup:choose-folder', startIn),
-  completeSetup: (settings) => ipcRenderer.invoke('setup:complete', settings)
+  completeSetup: (settings) => ipcRenderer.invoke('setup:complete', settings),
+  getClaudeStatus: () => ipcRenderer.invoke('claude:status'),
+  connectClaude: (apiKey) => ipcRenderer.invoke('claude:connect', apiKey),
+  disconnectClaude: () => ipcRenderer.invoke('claude:disconnect')
 }
 
 // Expose `api` to the frontend as window.api
