@@ -90,24 +90,25 @@ Spec-driven development works like this: Claude doesn't remember anything itself
 
 ## 5. The screen
 
+One screen, laid out like tmux: four panes you resize by dragging the borders between them (or with the arrow keys). Design: `design/home.dc.html`.
+
 ```
-┌────────────┬─────────────────────────────────────────────┬──────────────┐
-│ ➕ Import   │  🔍 Find anything…                          │  💬 Chat  ⇔  │
-│            ├──────────────────────┬──────────────────────┤              │
-│ 🏠 Home     │ 📅 Meetings           │ 📌 Follow-ups (2)     │              │
-│ 📅 Meetings │ ▸ Standup     10:00  │ Sprint Planning:     │              │
-│ 🔁 Series   │   1:1 Priya   15:00  │  4 action items →    │              │
-│ 👥 People   │   Sprint Plan Mon    │  [Review & create]   │              │
-│ 🔔 Needs    ├──────────────────────┴──────────────────────┤              │
-│    you (2)  │ 📋 Meeting prep: Standup 10:00               │              │
-│            │ Last time · Decisions · Unresolved · Bring up│              │
-│ ⚙ Settings │ [ Open full prep ]                          │  [ Ask… ]    │
-└────────────┴─────────────────────────────────────────────┴──────────────┘
+┌────────────────┬──────────────────────────────┬─────────────────────┐
+│ Import         │ Search…        [Balanced][Calendar wide][Prep wide] │
+│                ├──────────────────────────────┬──────────────────────┤
+│ Open in        │ Meetings (day calendar)      │ Prep · next meeting  │
+│ focused pane:  │                              │                      │
+│  Meetings      ├──────────────────────────────┼──────────────────────┤
+│  Prep          │ Follow-ups                   │ Ask Claude           │
+│  Meeting notes │                              │                      │
+│  Live …        │                              │                      │
+└────────────────┴──────────────────────────────┴──────────────────────┘
 ```
 
-- **Sidebar:** Home, Meetings, Series, People, Needs you (with badge), Settings, Import.
-- **Home:** Meetings on the left, **Follow-ups** on the right (meetings whose action items haven't been reviewed yet), and prep for the **selected** meeting below.
-- **Chat (right):** collapsible, knows which meeting you're viewing, and proof links open in the middle.
+- **Panes:** each pane can show any view: Meetings, Prep, Meeting notes, Live transcript, Follow-ups, Needs you, Ask Claude, Settings. Pick it from the pane's title menu.
+- **Sidebar:** opens a view in the focused pane (no separate pages).
+- **Zoom:** a pane can fill the whole workspace and go back (like tmux `prefix z`).
+- **Ask Claude** is a pane, not a fixed column; proof links open in another pane.
 - **Needs you:** things Claude is unsure about, such as who said something or an unclear owner.
 
 ---

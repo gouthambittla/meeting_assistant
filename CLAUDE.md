@@ -12,6 +12,7 @@ Memory is **markdown files in a folder on the user's PC** (default `C:\Users\<yo
 meeting_assistant/
 ├── PLAN.md          product plan, decisions, build steps (MVP 1 = steps 1–10, MVP 2 = steps 11–17)
 ├── CLAUDE.md
+├── design/        home.dc.html: the UI design (from the claude.ai design canvas), made-up data only
 └── app/             Electron + React + TypeScript (electron-vite)
     └── src/
         ├── main/      Node side: filesystem, git, Claude API, tickets, windows
@@ -19,8 +20,9 @@ meeting_assistant/
         ├── preload/   contextBridge: the only API the renderer can call
         └── renderer/  React UI
             └── src/
-                ├── App.tsx          layout + top-level state (current page, chat open)
-                ├── components/      Sidebar, ChatPanel, …
+                ├── App.tsx          sidebar + top bar + workspace; top-level state (settings, pane layout)
+                ├── workspace/       layout.ts: pure pane-layout logic (resize, zoom, presets), tested
+                ├── components/      Sidebar, Workspace (tmux-style panes), PaneViews, SetupScreen
                 └── assets/main.css  all styles (plain CSS, CSS variables in :root)
 ```
 
@@ -72,6 +74,7 @@ Run `npm test`, `npm run typecheck` and `npm run lint` after changes.
 - [x] Scaffold (electron-vite, react-ts)
 - [x] Step 1.1: 3-column layout (sidebar, main area, collapsible chat). Placeholder pages only.
 - [x] Step 1.2: first-launch setup (user name + memory folder → creates folder structure, saves `%APPDATA%\Meeting Memory\settings.json`). Tests for `memoryFolder` and `settings`.
+- [x] UI: one Home screen as a tiling workspace (4 resizable panes, each shows any view; sidebar opens a view in the focused pane; zoom; presets). Replaces separate pages and the fixed chat column.
 - [ ] Step 1.3: connect Claude (API key encrypted with `safeStorage`)
 - [ ] Steps 2–10: see PLAN.md §8
 

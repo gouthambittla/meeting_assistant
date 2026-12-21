@@ -1,0 +1,409 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home — tiling workspace</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<style>
+body{margin:0}
+.ws-split:hover>.ws-line,.ws-split:focus-visible>.ws-line{background:var(--ws-accent)!important}
+.ws-split:focus-visible{outline:none}
+.ws-icon:hover{background:var(--ws-soft)!important}
+</style>
+</helmet>
+<div style="min-height: 960px; background: {{c.bg}}; color: {{c.text}}; font-family: Geist, system-ui, sans-serif; display: flex; flex-wrap: wrap; --ws-accent: {{c.accent}}; --ws-soft: {{c.surface2}}">
+
+<aside style="flex: 1 1 232px; max-width: 260px; min-width: 0; box-sizing: border-box; padding: 20px 14px; border-right: 1px solid {{c.border}}; background: {{c.surface}}; display: flex; flex-direction: column; gap: 4px">
+<div style="display: flex; align-items: center; gap: 10px; padding: 4px 10px 20px">
+<div style="width: 28px; height: 28px; border-radius: 8px; background: {{c.accent}}; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="{{c.accentInk}}" stroke-width="2.5" aria-hidden="true"><path d="M4 12h4l3-7 4 14 3-7h2"/></svg></div>
+<span style="font-weight: 700; font-size: 15px">[App name]</span>
+</div>
+<p style="margin: 0 10px 6px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}}">Open in focused pane</p>
+<sc-for list="{{navItems}}" as="n" hint-placeholder-count="7">
+<button onClick="{{n.open}}" aria-pressed="{{n.pressed}}" style="{{n.style}}"><span style="flex: 1; text-align: left">{{n.label}}</span><kbd style="font-family: 'Geist Mono', monospace; font-size: 11px; color: {{c.muted}}">{{n.key}}</kbd></button>
+</sc-for>
+<p style="margin: 18px 10px 6px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: {{c.muted}}">Settings</p>
+<button style="min-height: 38px; padding: 0 10px; border-radius: 8px; border: 0; background: transparent; color: {{c.muted}}; font: inherit; font-size: 14px; text-align: left; cursor: pointer">Connectors</button>
+<button style="min-height: 38px; padding: 0 10px; border-radius: 8px; border: 0; background: transparent; color: {{c.muted}}; font: inherit; font-size: 14px; text-align: left; cursor: pointer">Skills</button>
+<button style="min-height: 38px; padding: 0 10px; border-radius: 8px; border: 0; background: transparent; color: {{c.muted}}; font: inherit; font-size: 14px; text-align: left; cursor: pointer">Memory</button>
+<div style="margin-top: auto; padding: 12px 10px; border-top: 1px solid {{c.border}}; display: flex; flex-direction: column; gap: 6px; font-family: 'Geist Mono', monospace; font-size: 11.5px; color: {{c.muted}}">
+<span><span style="color: {{c.success}}">●</span> m365 · jira · github</span>
+<span>claude ready · whisper small</span>
+</div>
+</aside>
+
+<div style="flex: 999 1 640px; min-width: 0; display: flex; flex-direction: column">
+
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid {{c.border}}">
+<button style="flex: 1 1 280px; max-width: 440px; display: flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid {{c.border}}; background: {{c.surface}}; color: {{c.muted}}; font: inherit; font-size: 14px; cursor: pointer">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+<span>Search meetings or type a command</span>
+<kbd style="margin-left: auto; font-family: 'Geist Mono', monospace; font-size: 11.5px; padding: 2px 6px; border-radius: 5px; border: 1px solid {{c.border}}">Ctrl K</kbd>
+</button>
+<div role="group" aria-label="Layout" style="margin-left: auto; display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 9px; border: 1px solid {{c.border}}; background: {{c.surface}}">
+<sc-for list="{{presets}}" as="p" hint-placeholder-count="3">
+<button onClick="{{p.apply}}" aria-pressed="{{p.pressed}}" style="{{p.style}}">{{p.label}}</button>
+</sc-for>
+</div>
+<span style="font-family: 'Geist Mono', monospace; font-size: 12px; color: {{c.muted}}">Mon, 7 Dec</span>
+</div>
+
+<div ref="{{wsRef}}" style="position: relative; height: 858px; margin: 8px">
+
+<sc-for list="{{panes}}" as="p" hint-placeholder-count="4">
+<section aria-label="{{p.title}}" onPointerDown="{{p.focus}}" style="{{p.style}}">
+<div onDoubleClick="{{p.zoom}}" style="{{p.headStyle}}">
+<span style="width: 7px; height: 7px; border-radius: 50%; background: {{p.dot}}; flex: none"></span>
+<select aria-label="Show in this pane" value="{{p.viewId}}" onChange="{{p.choose}}" style="min-height: 30px; padding: 0 6px; border-radius: 6px; border: 0; background: transparent; color: {{c.text}}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">
+<option value="meetings">Meetings · today</option>
+<option value="prep">Prep · next meeting</option>
+<option value="notes">Meeting notes</option>
+<option value="live">Live transcript</option>
+<option value="followups">Follow-ups</option>
+<option value="needs">Needs you</option>
+<option value="ask">Ask Claude</option>
+</select>
+<span style="margin-left: auto; font-family: 'Geist Mono', monospace; font-size: 11px; color: {{c.muted}}">{{p.size}}</span>
+<button class="ws-icon" onClick="{{p.zoom}}" aria-label="{{p.zoomLabel}}" style="width: 30px; height: 30px; border-radius: 6px; border: 0; background: transparent; color: {{c.muted}}; cursor: pointer; display: flex; align-items: center; justify-content: center">
+<sc-if value="{{p.zoomed}}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></sc-if>
+<sc-if value="{{p.notZoomed}}" hint-placeholder-val="{{ true }}"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></sc-if>
+</button>
+</div>
+
+<div style="flex: 1; min-height: 0; overflow: auto">
+
+<sc-if value="{{p.isMeetings}}" hint-placeholder-val="{{ false }}">
+<div style="position: relative; height: 396px; margin: 4px 12px 12px 0">
+<sc-for list="{{hours}}" as="h" hint-placeholder-count="9">
+<div style="height: 44px; box-sizing: border-box; display: flex; border-top: 1px solid {{c.border}}">
+<span style="width: 44px; flex: none; box-sizing: border-box; padding: 4px 0 0 12px; font-family: 'Geist Mono', monospace; font-size: 11.5px; color: {{c.muted}}">{{h.label}}</span>
+<div style="flex: 1; border-left: 1px solid {{c.border}}"><div style="height: 22px; border-bottom: 1px dashed {{c.gridHalf}}"></div></div>
+</div>
+</sc-for>
+<sc-for list="{{p.events}}" as="ev" hint-placeholder-count="4">
+<button onClick="{{ev.open}}" style="{{ev.box}}">
+<span style="font-size: 13px; font-weight: 600; color: {{c.text}}">{{ev.title}}</span>
+<span style="font-family: 'Geist Mono', monospace; font-size: 11.5px; color: {{c.muted}}">{{ev.time}}</span>
+<span style="{{ev.chip}}">{{ev.status}}</span>
+</button>
+</sc-for>
+<div aria-hidden="true" style="position: absolute; left: 40px; right: 0; top: {{nowTop}}px; border-top: 2px solid {{c.accent}}"><div style="position: absolute; left: -5px; top: -6px; width: 10px; height: 10px; border-radius: 50%; background: {{c.accent}}"></div></div>
+</div>
+</sc-if>
+
+<sc-if value="{{p.isPrep}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center">
+<div style="flex: 1 1 200px">
+<p style="margin: 0 0 4px; font-size: 12.5px; font-weight: 600; color: {{c.accent}}">Next up · in 10 min</p>
+<h2 style="margin: 0 0 2px; font-size: 20px; font-weight: 700">Sprint Planning</h2>
+<p style="margin: 0; font-size: 13px; color: {{c.muted}}"><span style="font-family: 'Geist Mono', monospace">11:00–12:00</span> · Teams · 9 people · every Monday</p>
+</div>
+<button onClick="{{p.openLive}}" style="min-height: 40px; padding: 0 16px; border-radius: 9px; border: 0; background: {{c.accent}}; color: {{c.accentInk}}; font: inherit; font-weight: 600; font-size: 14px; cursor: pointer">Join meeting</button>
+</div>
+<div>
+<h3 style="margin: 0 0 4px; font-size: 12.5px; font-weight: 600; color: {{c.muted}}">Last time · 30 Nov</h3>
+<p style="margin: 0; font-size: 14px; line-height: 1.55">Agreed to move to Postgres 16 next sprint and release on 15 Dec. Ownership of the alerts dashboard is still open.</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 8px; background: {{c.surface2}}">
+<code style="font-family: 'Geist Mono', monospace; font-size: 12.5px; padding: 2px 6px; border-radius: 5px; background: {{c.accentSoft}}; color: {{c.accent}}">PAY-142</code>
+<span style="flex: 1; font-size: 14px">Fix the rate-limit bug</span>
+<span style="font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: {{c.warnSoft}}; color: {{c.warn}}">Carried over twice</span>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 16px 24px; font-size: 13.5px">
+<p style="margin: 0"><span style="color: {{c.muted}}">Others owe you ·</span> Priya · the API contract</p>
+<p style="margin: 0"><span style="color: {{c.muted}}">Changed since ·</span> <code style="font-family: 'Geist Mono', monospace; font-size: 12.5px">#482</code> merged · <code style="font-family: 'Geist Mono', monospace; font-size: 12.5px">PAY-139</code> done</p>
+</div>
+<p style="margin: 0; padding: 10px 12px; border-radius: 8px; border: 1px dashed {{c.border}}; font-size: 13.5px"><strong style="color: {{c.accent}}">Prepare:</strong> an update on PAY-142, and ask who owns the alerts dashboard.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{p.isFollow}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<div style="padding: 12px 14px; border-radius: 8px; background: {{c.surface2}}; display: flex; flex-wrap: wrap; align-items: center; gap: 10px">
+<div style="flex: 1 1 180px">
+<p style="margin: 0; font-size: 14px; font-weight: 600">Daily Standup · 09:30</p>
+<p style="margin: 2px 0 0; font-size: 13px; color: {{c.muted}}">3 action items → ticket drafts</p>
+</div>
+<button onClick="{{p.openNotes}}" style="min-height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid {{c.border}}; background: transparent; color: {{c.text}}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Review &amp; create</button>
+</div>
+<p style="margin: 0; font-size: 13px; color: {{c.muted}}">Nothing is sent to Jira or GitHub until you approve it.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{p.isNotes}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 16px 18px; display: flex; flex-direction: column; gap: 16px">
+<div>
+<p style="margin: 0 0 4px; font-family: 'Geist Mono', monospace; font-size: 12px; color: {{c.muted}}">Mon 7 Dec · 11:00–11:52 · 9 people · Teams transcript</p>
+<h2 style="margin: 0 0 6px; font-size: 20px; font-weight: 700">Sprint Planning</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.55">The release stays on 15 Dec if the PAY-142 fix lands this week. You picked up the retry config change. The alerts dashboard still has no owner.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 0; font-size: 12.5px; font-weight: 600; color: {{c.muted}}">Decisions</h3>
+<div style="padding: 10px 12px; border-radius: 8px; background: {{c.surface2}}">
+<p style="margin: 0 0 4px; font-size: 14px; font-weight: 600">Release stays on 15 Dec</p>
+<p style="margin: 0; font-size: 13px; color: {{c.muted}}"><span style="font-family: 'Geist Mono', monospace; color: {{c.accent}}">11:07:48</span> Rahul · “Agreed. Release stays on the 15th.”</p>
+</div>
+<div style="padding: 10px 12px; border-radius: 8px; background: {{c.surface2}}">
+<p style="margin: 0 0 4px; font-size: 14px; font-weight: 600">Postgres 16 move starts next sprint</p>
+<p style="margin: 0; font-size: 13px; color: {{c.muted}}"><span style="font-family: 'Geist Mono', monospace; color: {{c.accent}}">11:12:05</span> Meera · “Let's start the Postgres 16 move next sprint.”</p>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h3 style="margin: 0; font-size: 12.5px; font-weight: 600; color: {{c.muted}}">Action items · ticket drafts</h3>
+<div style="padding: 10px 12px; border-radius: 8px; border: 1px solid {{c.border}}; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+<div style="flex: 1 1 220px">
+<p style="margin: 0 0 2px; font-size: 14px">You · Update the retry config · due Thu 10 Dec</p>
+<p style="margin: 0; font-size: 12.5px; color: {{c.muted}}"><span style="font-family: 'Geist Mono', monospace; color: {{c.accent}}">11:04:22</span> Rahul · “Can you take that too, Arjun?”</p>
+</div>
+<button style="min-height: 34px; padding: 0 12px; border-radius: 8px; border: 0; background: {{c.accent}}; color: {{c.accentInk}}; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer">Approve Jira draft</button>
+</div>
+<div style="padding: 10px 12px; border-radius: 8px; border: 1px solid {{c.border}}; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+<div style="flex: 1 1 220px">
+<p style="margin: 0 0 2px; font-size: 14px">Priya · Share the API contract</p>
+<p style="margin: 0; font-size: 12.5px; color: {{c.muted}}"><span style="font-family: 'Geist Mono', monospace; color: {{c.accent}}">11:01:10</span> Priya · “I'll share it today.”</p>
+</div>
+<button style="min-height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid {{c.border}}; background: transparent; color: {{c.text}}; font: inherit; font-size: 13px; cursor: pointer">Review draft</button>
+</div>
+</div>
+<p style="margin: 0; padding: 10px 12px; border-radius: 8px; background: {{c.warnSoft}}; font-size: 13.5px"><strong style="color: {{c.warn}}">Still open:</strong> Who owns the alerts dashboard? Unresolved for 2 meetings in a row.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{p.isLive}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column">
+<div style="display: flex; align-items: center; gap: 8px; padding: 10px 16px; border-bottom: 1px solid {{c.border}}; font-size: 13px">
+<span style="width: 8px; height: 8px; border-radius: 50%; background: {{c.danger}}"></span>
+<strong>Recording · Sprint Planning</strong>
+<span style="margin-left: auto; font-family: 'Geist Mono', monospace; font-size: 12px; color: {{c.muted}}">00:07:48 · whisper small</span>
+</div>
+<div style="padding: 12px 16px; display: flex; flex-direction: column; gap: 12px">
+<sc-for list="{{transcript}}" as="t" hint-placeholder-count="6">
+<div style="display: flex; gap: 10px">
+<span style="font-family: 'Geist Mono', monospace; font-size: 11.5px; color: {{c.muted}}; width: 58px; flex: none; padding-top: 2px">{{t.time}}</span>
+<div style="flex: 1; min-width: 0">
+<p style="margin: 0; font-size: 13px"><strong>{{t.who}}</strong> <span style="font-size: 12px; color: {{c.accent}}">{{t.flag}}</span></p>
+<p style="margin: 2px 0 0; font-size: 14px; line-height: 1.5">{{t.text}}</p>
+</div>
+</div>
+</sc-for>
+</div>
+<div style="margin: 0 16px 16px; padding: 10px 12px; border-radius: 8px; border: 1px dashed {{c.accent}}; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px">
+<span style="font-size: 12px; font-weight: 600; color: {{c.accent}}">Claude noticed · task for you</span>
+<span style="flex: 1 1 200px; font-size: 13.5px">Update the retry config before Thursday.</span>
+<button style="min-height: 34px; padding: 0 12px; border-radius: 8px; border: 1px solid {{c.border}}; background: transparent; color: {{c.text}}; font: inherit; font-size: 13px; cursor: pointer">Draft ticket</button>
+<button style="min-height: 34px; padding: 0 12px; border-radius: 8px; border: 0; background: transparent; color: {{c.muted}}; font: inherit; font-size: 13px; cursor: pointer">Not mine</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{p.isNeeds}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<p style="margin: 0; font-size: 13px; color: {{c.muted}}">Daily Standup · <span style="font-family: 'Geist Mono', monospace">09:38</span></p>
+<blockquote style="margin: 0; padding: 10px 12px; border-radius: 8px; background: {{c.surface2}}; font-size: 14px; line-height: 1.5">“I can take the retry logic if nobody else has it.”</blockquote>
+<p style="margin: 0; font-size: 13.5px">Who said this? Claude isn't sure.</p>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<button style="min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid {{c.border}}; background: transparent; color: {{c.text}}; font: inherit; font-size: 13px; cursor: pointer">Priya</button>
+<button style="min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid {{c.border}}; background: transparent; color: {{c.text}}; font: inherit; font-size: 13px; cursor: pointer">Arjun (me)</button>
+<button style="min-height: 36px; padding: 0 12px; border-radius: 999px; border: 1px solid {{c.border}}; background: transparent; color: {{c.text}}; font: inherit; font-size: 13px; cursor: pointer">Someone else…</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{p.isAsk}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 14px 16px; display: flex; flex-direction: column; gap: 10px">
+<label for="{{p.inputId}}" style="font-size: 13px; color: {{c.muted}}">Ask about any meeting. Answers come with quotes as proof.</label>
+<input id="{{p.inputId}}" placeholder="What did I commit to this week?" style="min-height: 40px; padding: 0 12px; border-radius: 9px; border: 1px solid {{c.border}}; background: {{c.surface2}}; color: {{c.text}}; font: inherit; font-size: 14px">
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<button style="min-height: 32px; padding: 0 10px; border-radius: 999px; border: 1px solid {{c.border}}; background: transparent; color: {{c.muted}}; font: inherit; font-size: 12.5px; cursor: pointer">Tickets from standup</button>
+<button style="min-height: 32px; padding: 0 10px; border-radius: 999px; border: 1px solid {{c.border}}; background: transparent; color: {{c.muted}}; font: inherit; font-size: 12.5px; cursor: pointer">Auth migration decisions</button>
+</div>
+</div>
+</sc-if>
+
+</div>
+</section>
+</sc-for>
+
+<sc-for list="{{splits}}" as="s" hint-placeholder-count="3">
+<div class="ws-split" role="separator" tabIndex="0" aria-label="{{s.label}}" aria-orientation="{{s.orientation}}" aria-valuenow="{{s.value}}" aria-valuemin="20" aria-valuemax="80" onPointerDown="{{s.down}}" onPointerMove="{{s.move}}" onPointerUp="{{s.up}}" onKeyDown="{{s.key}}" style="{{s.style}}">
+<div class="ws-line" style="{{s.lineStyle}}"></div>
+</div>
+</sc-for>
+
+</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark"},"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { r1: 0.56, r2: 0.6, r3: 0.62, zoom: null, focus: 'c', views: { a: 'meetings', b: 'followups', c: 'prep', d: 'ask' } };
+this.dragging = null;
+this.ws = null;
+}
+setView(id, view) {
+this.setState({ views: { ...this.state.views, [id]: view }, focus: id, zoom: this.state.zoom && this.state.zoom !== id ? null : this.state.zoom });
+}
+renderVals() {
+const light = (this.props.theme ?? 'dark') === 'light';
+const c = light
+? { bg: '#F6F7F9', surface: '#FFFFFF', surface2: '#F1F3F6', border: '#E3E6EB', gridHalf: '#ECEEF2', text: '#14161D', muted: '#5B6270', accent: '#4F46E5', accentInk: '#FFFFFF', accentSoft: '#EEF0FF', success: '#15803D', successSoft: '#E6F4EA', warn: '#8A5A00', warnSoft: '#FDF1D6', danger: '#C42B2B' }
+: { bg: '#0C0D12', surface: '#14161D', surface2: '#1B1E27', border: '#262A35', gridHalf: '#1D2029', text: '#ECEEF3', muted: '#9BA1B0', accent: '#8B93FF', accentInk: '#0C0D12', accentSoft: '#1E2140', success: '#4ADE80', successSoft: '#12261A', warn: '#FBBF24', warnSoft: '#2B230F', danger: '#F87171' };
+const st = this.state;
+const clamp = (v) => Math.min(0.8, Math.max(0.2, v));
+const pct = (v) => (v * 100).toFixed(2) + '%';
+const G = 3;
+const titles = { meetings: 'Meetings · today', prep: 'Prep · next meeting', notes: 'Meeting notes', live: 'Live transcript', followups: 'Follow-ups', needs: 'Needs you', ask: 'Ask Claude' };
+
+const geo = {
+a: { left: '0px', top: '0px', width: 'calc(' + pct(st.r1) + ' - ' + G + 'px)', height: 'calc(' + pct(st.r2) + ' - ' + G + 'px)' },
+b: { left: '0px', top: 'calc(' + pct(st.r2) + ' + ' + G + 'px)', width: 'calc(' + pct(st.r1) + ' - ' + G + 'px)', height: 'calc(' + pct(1 - st.r2) + ' - ' + G + 'px)' },
+c: { left: 'calc(' + pct(st.r1) + ' + ' + G + 'px)', top: '0px', width: 'calc(' + pct(1 - st.r1) + ' - ' + G + 'px)', height: 'calc(' + pct(st.r3) + ' - ' + G + 'px)' },
+d: { left: 'calc(' + pct(st.r1) + ' + ' + G + 'px)', top: 'calc(' + pct(st.r3) + ' + ' + G + 'px)', width: 'calc(' + pct(1 - st.r1) + ' - ' + G + 'px)', height: 'calc(' + pct(1 - st.r3) + ' - ' + G + 'px)' }
+};
+const sizes = {
+a: Math.round(st.r1 * 100) + '×' + Math.round(st.r2 * 100),
+b: Math.round(st.r1 * 100) + '×' + Math.round((1 - st.r2) * 100),
+c: Math.round((1 - st.r1) * 100) + '×' + Math.round(st.r3 * 100),
+d: Math.round((1 - st.r1) * 100) + '×' + Math.round((1 - st.r3) * 100)
+};
+
+const START = 9, HOUR = 44;
+const hours = [];
+for (let h = START; h < START + 9; h++) hours.push({ label: String(h).padStart(2, '0') });
+const m = (t) => { const [x, y] = t.split(':').map(Number); return x * 60 + y; };
+const kinds = {
+done: { bg: c.surface2, border: c.border, chipBg: c.successSoft, chipInk: c.success },
+next: { bg: c.accentSoft, border: c.accent, chipBg: c.accent, chipInk: c.accentInk },
+plain: { bg: c.surface2, border: c.border, chipBg: c.surface, chipInk: c.muted }
+};
+const dayEvents = [
+{ title: 'Daily Standup', from: '09:30', to: '09:45', kind: 'done', status: 'Report ready · 3 items', target: 'notes' },
+{ title: 'Sprint Planning', from: '11:00', to: '12:00', kind: 'next', status: 'In 10 min', target: 'prep' },
+{ title: 'Auth migration sync', from: '14:00', to: '15:00', kind: 'plain', status: 'Claude takes notes', target: 'prep' },
+{ title: '1:1 with Priya', from: '16:30', to: '17:00', kind: 'plain', status: 'Private · not recorded', target: 'prep' }
+].map((e) => {
+const k = kinds[e.kind];
+const top = (m(e.from) - START * 60) / 60 * HOUR + 2;
+const height = Math.max((m(e.to) - m(e.from)) / 60 * HOUR - 4, 28);
+return {
+...e,
+time: e.from + '–' + e.to,
+box: 'position: absolute; left: 52px; right: 0; top: ' + top + 'px; height: ' + height + 'px; box-sizing: border-box; padding: 4px 10px; border-radius: 7px; border: 1px solid ' + k.border + '; background: ' + k.bg + '; display: flex; align-items: flex-start; gap: 10px; overflow: hidden; font: inherit; text-align: left; cursor: pointer; color: ' + c.text,
+chip: 'margin-left: auto; flex: none; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: ' + k.chipBg + '; color: ' + k.chipInk
+};
+});
+const panes = ['a', 'b', 'c', 'd'].map((id) => {
+const view = st.views[id];
+const zoomed = st.zoom === id;
+const hidden = st.zoom && !zoomed;
+const focused = st.focus === id;
+const g = zoomed ? { left: '0px', top: '0px', width: '100%', height: '100%' } : geo[id];
+return {
+id, viewId: view, title: titles[view], zoomed, notZoomed: !zoomed,
+size: zoomed ? 'zoomed' : sizes[id],
+zoomLabel: zoomed ? 'Restore pane' : 'Zoom pane',
+inputId: 'ask-' + id,
+isMeetings: view === 'meetings', isPrep: view === 'prep', isNotes: view === 'notes', isLive: view === 'live', isFollow: view === 'followups', isNeeds: view === 'needs', isAsk: view === 'ask',
+dot: focused ? c.accent : c.border,
+style: 'position: absolute; left: ' + g.left + '; top: ' + g.top + '; width: ' + g.width + '; height: ' + g.height + '; box-sizing: border-box; display: ' + (hidden ? 'none' : 'flex') + '; flex-direction: column; border-radius: 8px; overflow: hidden; background: ' + c.surface + '; border: 1px solid ' + (focused ? c.accent : c.border) + '; z-index: ' + (zoomed ? 3 : 1),
+headStyle: 'display: flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 6px 0 12px; border-bottom: 1px solid ' + c.border + '; background: ' + (focused ? c.accentSoft : c.surface) + '; user-select: none',
+focus: () => { if (this.state.focus !== id) this.setState({ focus: id }); },
+zoom: () => this.setState({ zoom: this.state.zoom === id ? null : id, focus: id }),
+choose: (e) => this.setView(id, e.target.value),
+openLive: () => this.setView(id, 'live'),
+openNotes: () => this.setView(id, 'notes'),
+events: dayEvents.map((ev) => ({ ...ev, open: () => this.setView(id === 'c' ? 'a' : 'c', ev.target) }))
+};
+});
+
+const mkSplit = (key, axis, label) => {
+const vertical = axis === 'x';
+const r = st[key];
+let style, lineStyle;
+if (key === 'r1') {
+style = 'left: calc(' + pct(r) + ' - ' + G + 'px); top: 0; width: ' + (G * 2) + 'px; height: 100%';
+} else {
+const left = key === 'r2' ? '0px' : 'calc(' + pct(st.r1) + ' + ' + G + 'px)';
+const width = key === 'r2' ? 'calc(' + pct(st.r1) + ' - ' + G + 'px)' : 'calc(' + pct(1 - st.r1) + ' - ' + G + 'px)';
+style = 'left: ' + left + '; top: calc(' + pct(r) + ' - ' + G + 'px); width: ' + width + '; height: ' + (G * 2) + 'px';
+}
+lineStyle = vertical
+? 'position: absolute; left: 2px; top: 0; bottom: 0; width: 2px; border-radius: 2px; background: transparent'
+: 'position: absolute; top: 2px; left: 0; right: 0; height: 2px; border-radius: 2px; background: transparent';
+const set = (v) => this.setState({ [key]: clamp(v) });
+return {
+label, orientation: vertical ? 'vertical' : 'horizontal', value: Math.round(r * 100),
+style: 'position: absolute; z-index: 2; display: ' + (st.zoom ? 'none' : 'block') + '; cursor: ' + (vertical ? 'col-resize' : 'row-resize') + '; touch-action: none; ' + style,
+lineStyle,
+down: (e) => { e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId); this.dragging = key; },
+move: (e) => {
+if (this.dragging !== key || !this.ws) return;
+const b = this.ws.getBoundingClientRect();
+set(vertical ? (e.clientX - b.left) / b.width : (e.clientY - b.top) / b.height);
+},
+up: () => { this.dragging = null; },
+key: (e) => {
+const back = vertical ? 'ArrowLeft' : 'ArrowUp';
+const fwd = vertical ? 'ArrowRight' : 'ArrowDown';
+if (e.key === back) { e.preventDefault(); set(r - 0.02); }
+if (e.key === fwd) { e.preventDefault(); set(r + 0.02); }
+}
+};
+};
+const splits = [
+mkSplit('r1', 'x', 'Resize left and right columns'),
+mkSplit('r2', 'y', 'Resize left panes'),
+mkSplit('r3', 'y', 'Resize right panes')
+];
+
+const presetDefs = [
+{ label: 'Balanced', r1: 0.5, r2: 0.5, r3: 0.5 },
+{ label: 'Calendar wide', r1: 0.66, r2: 0.72, r3: 0.6 },
+{ label: 'Prep wide', r1: 0.36, r2: 0.6, r3: 0.72 }
+];
+const presets = presetDefs.map((p) => {
+const on = !st.zoom && Math.abs(st.r1 - p.r1) < 0.005 && Math.abs(st.r2 - p.r2) < 0.005 && Math.abs(st.r3 - p.r3) < 0.005;
+return {
+label: p.label, pressed: on ? 'true' : 'false',
+apply: () => this.setState({ r1: p.r1, r2: p.r2, r3: p.r3, zoom: null }),
+style: 'min-height: 32px; padding: 0 12px; border-radius: 6px; border: 0; background: ' + (on ? c.accentSoft : 'transparent') + '; color: ' + (on ? c.text : c.muted) + '; font: inherit; font-size: 13px; font-weight: ' + (on ? 600 : 400) + '; cursor: pointer'
+};
+});
+
+const nowTop = (m('10:50') - START * 60) / 60 * HOUR;
+
+const focusedView = st.views[st.focus];
+const navItems = [['meetings', 'Meetings', 'G M'], ['prep', 'Prep', 'G P'], ['notes', 'Meeting notes', 'G N'], ['live', 'Live transcript', 'G L'], ['followups', 'Follow-ups', 'G F'], ['needs', 'Needs you', 'G Y'], ['ask', 'Ask Claude', '/']].map(([v, label, key]) => {
+const on = focusedView === v;
+return {
+label, key, pressed: on ? 'true' : 'false',
+open: () => this.setView(this.state.focus, v),
+style: 'display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 0 10px; border-radius: 8px; border: 0; background: ' + (on ? c.accentSoft : 'transparent') + '; color: ' + (on ? c.text : c.muted) + '; font: inherit; font-size: 14px; font-weight: ' + (on ? 600 : 400) + '; cursor: pointer'
+};
+});
+const transcript = [
+{ time: '11:00:52', who: 'Rahul', flag: '', text: "Okay, let's start with carry-over from last sprint." },
+{ time: '11:01:10', who: 'Priya', flag: '', text: "The API contract is nearly done. I'll share it today." },
+{ time: '11:02:31', who: 'Rahul', flag: '· mentioned you', text: 'Arjun, where are we on PAY-142?' },
+{ time: '11:02:40', who: 'You', flag: '', text: 'Root cause is found. The fix needs one more review.' },
+{ time: '11:04:15', who: 'Meera', flag: '', text: 'Then we also need the retry config updated before Thursday.' },
+{ time: '11:04:22', who: 'Rahul', flag: '· task for you', text: 'Can you take that too, Arjun?' },
+{ time: '11:07:48', who: 'Rahul', flag: '', text: 'Agreed. Release stays on the 15th.' }
+];
+return {
+c, panes, splits, presets, hours, nowTop, navItems, transcript,
+wsRef: (el) => { this.ws = el; }
+};
+}
+}
+</script>
+</body>
+</html>
